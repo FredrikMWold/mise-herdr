@@ -154,19 +154,6 @@ class HerdrPluginTests(unittest.TestCase):
         self.push_change("broken\n")
         self.assert_skipped("fails herdr-app check", before)
 
-    def test_app_installs_only_when_missing(self):
-        self.declare("herdr:app", PACKAGE)
-        self.assertRegex(self.status(), r"app\s+1\.2\.3\s+installed")
-        self.check.unlink()
-        installer = self.root / "installer.sh"
-        installer.write_text('#!/bin/sh\nset -eu\nprintf "#!/bin/sh\\necho herdr-app 9.9\\n" '
-                             '>"$HOME/.local/bin/herdr-app"\nchmod +x "$HOME/.local/bin/herdr-app"\n')
-        self.executable(self.bin / "curl", f'#!/bin/sh\nwhile [ "$1" != --output ]; do shift; done\n'
-                                           f'cp "{installer}" "$2"\n')
-        self.assertIn("would install the Herdr app", self.apply("--dry-run"))
-        self.assertIn("installed the Herdr app", self.apply())
-        self.assertRegex(self.status(), r"app\s+9\.9\s+installed")
-
     def test_folder_override_and_url_packages(self):
         self.declare(f"herdr:{URL}#renamed")
         self.assertIn("cloned", self.apply())

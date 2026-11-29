@@ -1,4 +1,4 @@
 [package-manager]
-requires = ["git", "curl"]
+requires = ["git"]
 supports_version_pins = false
 os = ["linux", "macos"]

@@ -1,8 +1,7 @@
 # mise-herdr
 
 A [mise bootstrap package manager plugin](https://mise.jdx.dev/bootstrap/packages/plugins.html)
-that installs the [Herdr](https://herdr.dev) app and keeps your own Herdr mods, cloned from git,
-up to date in `~/.config/herdr-app/mods` (or `$HERDR_APP_HOME/mods`). Herdr's shipped mods are
+that keeps your own [Herdr](https://herdr.dev) mods, cloned from git, up to date in `~/.config/herdr-app/mods` (or `$HERDR_APP_HOME/mods`). Herdr's shipped mods are
 never touched.
 
 ```toml
@@ -10,18 +9,18 @@ never touched.
 herdr = "https://github.com/FredrikMWold/mise-herdr"
 
 [bootstrap.packages]
-"herdr:app" = "latest"                                   # the Herdr app and herdr-core
 "herdr:FredrikMWold/herdr-issues" = "latest"             # mods/issues (owner/repo on GitHub)
 "herdr:https://git.example.com/me/my-mod.git#mine" = "latest"  # mods/mine
 ```
 
-A mod's folder is its repository name without a leading `herdr-`; add `#folder` to choose another.
+Install the Herdr app itself with your system's package manager, such as `pacman:herdr-app`
+on Omarchy. A mod's folder is its repository name without a leading `herdr-`; add `#folder` to choose another.
 
 | mise command | What happens |
 | --- | --- |
-| `mise bootstrap packages status` | the app is installed when `herdr-app` and `hc` are on `PATH`; a mod is installed when its checkout has everything on origin's default branch |
-| `mise bootstrap packages apply` | runs the official installer if the app is missing; clones missing mods and updates outdated ones |
-| `mise bootstrap packages upgrade` | updates outdated mods (the app updates itself) |
+| `mise bootstrap packages status` | a mod is installed when its checkout has everything on origin's default branch |
+| `mise bootstrap packages apply` | clones missing mods and updates outdated ones |
+| `mise bootstrap packages upgrade` | the same as apply |
 | `mise bootstrap packages prune --manager herdr` | removes mod checkouts that hold nothing unpublished |
 
 mise only knows installed and missing packages, so an outdated mod is reported as missing.

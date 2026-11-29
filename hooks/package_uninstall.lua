@@ -1,9 +1,5 @@
 local herdr = require("herdr")
 
 function PLUGIN:PackageUninstall(ctx)
-    local app, mods = herdr.split(ctx.packages)
-    if app then
-        error("uninstall the Herdr app yourself")
-    end
-    herdr.remove(mods)
+    herdr.remove(herdr.parse_all(ctx.packages))
 end

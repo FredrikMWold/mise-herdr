@@ -31,12 +31,9 @@ local function run(script, packages, extra)
     return results
 end
 
--- "app" is the Herdr app; anything else is a mod: owner/repo on GitHub or a git URL,
--- optionally followed by #folder. The folder defaults to the repository name without "herdr-".
+-- A mod is owner/repo on GitHub or a git URL, optionally followed by #folder.
+-- The folder defaults to the repository name without "herdr-".
 function M.parse(name)
-    if name == "app" then
-        return { name = name, app = true }
-    end
     local source, folder = name:match("^(.-)#([%w._-]+)$")
     source = source or name
     local url = source
@@ -52,25 +49,12 @@ function M.parse(name)
     return { name = name, url = url, folder = folder }
 end
 
-function M.split(packages)
-    local app, mods = nil, {}
+function M.parse_all(packages)
+    local mods = {}
     for _, pkg in ipairs(packages) do
-        local parsed = M.parse(pkg.name)
-        if parsed.app then
-            app = parsed
-        else
-            table.insert(mods, parsed)
-        end
+        table.insert(mods, M.parse(pkg.name))
     end
-    return app, mods
-end
-
-function M.app_version()
-    return cmd.exec([[
-export PATH="$HOME/.local/bin:$PATH"
-command -v herdr-app >/dev/null 2>&1 && command -v hc >/dev/null 2>&1 || exit 0
-herdr-app --version 2>/dev/null | head -n1 | grep -oE '[0-9][0-9A-Za-z.+-]*' | head -n1 || echo installed
-]]):gsub("%s+$", "")
+    return mods
 end
 
 -- Maps each mod folder to { state, revision, reason }. States: missing, current,
@@ -188,28 +172,6 @@ done
             print("WARNING " .. mod.folder .. " " .. fields[3])
         end
     end
-end
-
-function M.install_app(dry_run)
-    if M.app_version() ~= "" then
-        return
-    end
-    if dry_run then
-        print("would install the Herdr app from releases.herdr.dev")
-        return
-    end
-    cmd.exec([[
-set -eu
-export PATH="$HOME/.local/bin:$PATH"
-installer=$(mktemp)
-trap 'rm -f -- "$installer"' EXIT
-curl --fail --silent --show-error --location https://releases.herdr.dev/app/install.sh --output "$installer"
-HERDR_RELEASES_URL=https://releases.herdr.dev sh "$installer" >&2
-]])
-    if M.app_version() == "" then
-        error("the Herdr installer did not provide herdr-app and hc")
-    end
-    print("installed the Herdr app")
 end
 
 -- Removes mod checkouts that hold nothing unpublished.

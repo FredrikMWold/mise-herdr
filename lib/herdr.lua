@@ -134,13 +134,26 @@ printf '%s\n' "$PACKAGES" | while IFS="$tab" read -r folder url; do
     report skip "has local changes; commit and push them first"; continue
   fi
   published=$(git -C "$dir" for-each-ref --contains HEAD --count=1 --format=x refs/remotes/origin)
-  branch=$(git -C "$dir" ls-remote --symref origin HEAD 2>/dev/null | sed -n 's#^ref: refs/heads/\(.*\)\tHEAD$#\1#p')
+  remote=$(git -C "$dir" ls-remote --symref origin HEAD 2>/dev/null) || remote=
+  branch=$(printf '%s\n' "$remote" | sed -n 's#^ref: refs/heads/\(.*\)\tHEAD$#\1#p')
   if [ -z "$branch" ]; then report skip "could not reach origin"; continue; fi
   current=$(git -C "$dir" symbolic-ref --quiet --short HEAD) || current=
   if [ -n "$current" ] && [ "$current" != "$branch" ]; then
     report skip "is on branch $current, not $branch"; continue
   fi
-  if [ -n "$DRY_RUN" ]; then report ok "would update"; continue; fi
+  if [ -n "$DRY_RUN" ]; then
+    sha=$(printf '%s\n' "$remote" | sed -n 's/^\([0-9a-f]\+\)\tHEAD$/\1/p')
+    if [ -z "$sha" ]; then
+      report skip "could not resolve origin HEAD"
+    elif git -C "$dir" merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then
+      report ok "up to date"
+    elif [ -z "$published" ] && ! git -C "$dir" merge-base --is-ancestor HEAD "$sha" 2>/dev/null; then
+      report skip "cannot confirm local commits are on origin/$branch without fetching"
+    else
+      report ok "would update"
+    fi
+    continue
+  fi
   old=$(git -C "$dir" rev-parse HEAD)
   if ! git -C "$dir" fetch --quiet --no-tags --prune origin; then report skip "could not fetch origin"; continue; fi
   target="refs/remotes/origin/$branch"

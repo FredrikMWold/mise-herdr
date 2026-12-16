@@ -35,4 +35,7 @@ Remote heads are looked up with `git ls-remote` in parallel and cached for 15 mi
 `$XDG_CACHE_HOME/mise-herdr`; set `MISE_HERDR_REMOTE_TTL` (minutes, `0` disables the cache) to
 change that. An unreachable origin counts as up to date.
 
+`upgrade --dry-run` checks the live default branch without fetching, warns about unreachable
+origins, and reports a checkout that already contains the remote HEAD as up to date.
+
 Run the tests with `python3 -m unittest discover tests`.

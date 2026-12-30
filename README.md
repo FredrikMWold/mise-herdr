@@ -24,6 +24,8 @@ on Omarchy. A mod's folder is its repository name without a leading `herdr-`; ad
 | `mise bootstrap packages prune --manager herdr` | removes mod checkouts that hold nothing unpublished |
 
 mise only knows installed and missing packages, so an outdated mod is reported as missing.
+Prune still recognizes outdated checkouts, but refuses unverified origins,
+uncommitted changes, unpublished branches or tags, and stashes.
 
 Mods are often developed in place, so an update never discards work. A mod is skipped with a
 warning, without failing bootstrap, when it has uncommitted changes, commits that are not on

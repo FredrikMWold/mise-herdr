@@ -122,6 +122,20 @@ class HerdrPluginTests(unittest.TestCase):
         self.assertIn("cloned", self.apply())
         self.assertEqual((self.repo / "main.js").read_text(), "initial\n")
 
+    def test_prune_recognizes_outdated_mod_but_keeps_local_changes(self):
+        shutil.rmtree(self.repo)
+        self.apply()
+        self.push_change()
+        self.declare()
+        prune = [MISE, "bootstrap", "packages", "prune", "--manager", "herdr"]
+        self.assertIn("remove " + PACKAGE, self.run_command(*prune, "--dry-run").stdout)
+        (self.repo / "local.js").write_text("keep me")
+        self.assertNotEqual(self.run_command(*prune, "--yes", check=False).returncode, 0)
+        self.assertEqual((self.repo / "local.js").read_text(), "keep me")
+        (self.repo / "local.js").unlink()
+        self.run_command(*prune, "--yes")
+        self.assertFalse(self.repo.exists())
+
     def test_local_changes_are_kept_and_other_mods_still_update(self):
         self.push_change()
         (self.repo / "main.js").write_text("local edits\n")

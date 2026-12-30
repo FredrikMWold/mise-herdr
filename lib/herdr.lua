@@ -194,8 +194,11 @@ printf '%s\n' "$PACKAGES" | while IFS="$tab" read -r folder url; do
   [ -n "$folder" ] || continue
   dir="$mods/$folder"
   if [ ! -e "$dir" ]; then printf '%s\tok\n' "$folder"; continue; fi
-  if [ -n "$(git -C "$dir" status --porcelain 2>/dev/null)" ] ||
-     [ -z "$(git -C "$dir" for-each-ref --contains HEAD --count=1 --format=x refs/remotes/origin)" ]; then
+  if [ -L "$dir" ] || [ ! -d "$dir/.git" ] ||
+     ! origin=$(git -C "$dir" config --get remote.origin.url) || [ "$(key "$origin")" != "$(key "$url")" ] ||
+     ! dirty=$(git -C "$dir" status --porcelain) || [ -n "$dirty" ] ||
+     ! local_only=$(git -C "$dir" rev-list -1 HEAD --branches --tags --not --remotes=origin) || [ -n "$local_only" ] ||
+     ! stash=$(git -C "$dir" stash list) || [ -n "$stash" ]; then
     printf '%s\tkept\n' "$folder"; continue
   fi
   rm -rf -- "$dir" && printf '%s\tok\n' "$folder"
@@ -203,7 +206,7 @@ done
 ]], mods)
     for _, mod in ipairs(mods) do
         if (results[mod.folder] or {})[2] ~= "ok" then
-            error(mod.folder .. " has unpublished work; remove it yourself")
+            error(mod.folder .. " has unpublished work or could not be verified; remove it yourself")
         end
     end
 end
